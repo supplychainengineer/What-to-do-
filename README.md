@@ -5,7 +5,7 @@ A one-page tool for practice staff during the Tx chart migration. Staff speak or
 | Situation | Platform |
 |---|---|
 | Scheduled for this week | Berry Studio |
-| Scheduled for next week or any later date | Berry Studio |
+| Scheduled for next week or any later date | Ortho2Edge |
 | Emergency / unscheduled (walk-in, not on the schedule) | Ortho2Edge |
 
 ## Using it
