@@ -53,6 +53,8 @@
     cursor: pointer;
   }
   button:hover { border-color: #b8c0ca; }
+  input[type=text] { font: inherit; flex: 1 1 200px; border-radius: 10px; border: 1px solid var(--line); padding: 14px 16px; }
+  #typeForm { margin-top: 10px; }
   button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   .choice { text-align: left; font-size: 1.05rem; font-weight: 600; }
   .choice small { display: block; font-weight: 400; color: var(--muted); font-size: .85rem; margin-top: 2px; }
@@ -118,6 +120,11 @@
       <span id="micLabel">Tap and speak</span>
     </button>
     <p class="heard" id="heard"></p>
+    <form class="row" id="typeForm">
+      <label for="typed" style="position:absolute;left:-9999px">Or type what you would say</label>
+      <input type="text" id="typed" placeholder="…or type it: “next Tuesday”, “walk-in”" autocomplete="off">
+      <button type="submit">Check</button>
+    </form>
     <p class="hint" id="voiceHint">Try: “patient is scheduled for Thursday”, “next Tuesday”, “December 20th”, “tomorrow”, “emergency walk-in”.</p>
   </section>
 
@@ -356,7 +363,7 @@ if (!SR) {
   };
   rec.onerror = e => {
     heard.textContent = e.error === "not-allowed"
-      ? "Microphone blocked. Allow microphone access in your browser settings."
+      ? "Microphone blocked here. Allow microphone access in your browser settings, or type below."
       : e.error === "no-speech" ? "Didn't hear anything — try again." : "Voice error: " + e.error;
   };
   rec.onresult = e => {
@@ -389,6 +396,13 @@ document.getElementById("dateForm").addEventListener("submit", e => {
   const [y, mo, d] = dateInput.value.split("-").map(Number);
   const date = new Date(y, mo - 1, d);
   show(classifyDate(date), fmt(date));
+});
+document.getElementById("typeForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = document.getElementById("typed").value.trim();
+  if (!v) return;
+  const r = interpret(v);
+  r ? show(r.caseKey, r.detail) : show("unknown");
 });
 document.getElementById("speakAgain").addEventListener("click", () => speak(lastSpoken));
 
