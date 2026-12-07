@@ -27,8 +27,6 @@ Weeks run Monday to Sunday. A date before this week shows "Check with your lead"
 Edit `PLATFORMS`, `TYPES` and `WEEK_STARTS_ON` at the top of the `<script>` in `index.html`.
 
 ## Deploying to GitHub Pages
-1. Merge to `main`.
-2. In the repo, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. The workflow in `.github/workflows/pages.yml` publishes the site on every push to `main`.
+The site is published from the repo with **Settings → Pages → Deploy from a branch** (root folder). Every push to the published branch updates the live site within a minute or two.
 
 Voice input needs HTTPS, which GitHub Pages provides.
