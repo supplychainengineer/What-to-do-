@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tx Chart: Which Platform?</title>
+<meta name="description" content="Quick guide for practice staff: which platform to enter Tx chart data in during the migration.">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #1c2430;
+    --muted: #5b6675;
+    --line: #dde2e8;
+    --berry: #7a2a8c;
+    --berry-soft: #f4e9f7;
+    --o2e: #0b6e6e;
+    --o2e-soft: #e3f4f3;
+    --warn: #8a5a00;
+    --warn-soft: #fff4dc;
+    --focus: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .today { font-weight: 600; color: var(--ink); }
+
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  h2 { font-size: 1rem; margin: 0 0 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+
+  .choices { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  button, input[type=date] {
+    font: inherit;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    padding: 14px 16px;
+    cursor: pointer;
+  }
+  button:hover { border-color: #b8c0ca; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .choice { text-align: left; font-size: 1.05rem; font-weight: 600; }
+  .choice small { display: block; font-weight: 400; color: var(--muted); font-size: .85rem; margin-top: 2px; }
+
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input[type=date] { flex: 1 1 200px; cursor: text; }
+
+  .mic {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; justify-content: center;
+    font-size: 1.15rem; font-weight: 700;
+    background: var(--ink); color: #fff; border-color: var(--ink);
+    padding: 18px;
+  }
+  .mic:hover { background: #2d3a4b; }
+  .mic.listening { background: #b42318; border-color: #b42318; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(180,35,24,.45);} 50% { box-shadow: 0 0 0 10px rgba(180,35,24,0);} }
+  .mic svg { width: 24px; height: 24px; }
+  .heard { margin: 10px 0 0; color: var(--muted); min-height: 1.4em; }
+  .hint { color: var(--muted); font-size: .9rem; margin: 8px 0 0; }
+
+  #result { display: none; border-width: 2px; }
+  #result.show { display: block; }
+  #result.berry { background: var(--berry-soft); border-color: var(--berry); }
+  #result.o2e { background: var(--o2e-soft); border-color: var(--o2e); }
+  #result.unsure { background: var(--warn-soft); border-color: var(--warn); }
+  .verdict-label { margin: 0; color: var(--muted); font-weight: 600; }
+  .verdict { font-size: 2.2rem; font-weight: 800; margin: 2px 0 6px; }
+  #result.berry .verdict { color: var(--berry); }
+  #result.o2e .verdict { color: var(--o2e); }
+  #result.unsure .verdict { color: var(--warn); font-size: 1.6rem; }
+  .reason { margin: 0; }
+  .result-actions { margin-top: 12px; }
+  .result-actions button { padding: 8px 12px; font-size: .9rem; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: .85rem; }
+  .tag.berry { background: var(--berry-soft); color: var(--berry); }
+  .tag.o2e { background: var(--o2e-soft); color: var(--o2e); }
+  footer { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tx Chart: Which Platform?</h1>
+  <p class="sub">Migration helper for practice staff. Today is <span class="today" id="todayText"></span>.</p>
+
+  <!-- Result -->
+  <section class="card" id="result" aria-live="polite" role="status">
+    <p class="verdict-label">Put the Tx chart data in</p>
+    <p class="verdict" id="verdict"></p>
+    <p class="reason" id="reason"></p>
+    <div class="result-actions"><button type="button" id="speakAgain">🔊 Read aloud again</button></div>
+  </section>
+
+  <!-- Voice -->
+  <section class="card">
+    <h2>Ask by voice</h2>
+    <button type="button" class="mic" id="micBtn" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>
+      <span id="micLabel">Tap and speak</span>
+    </button>
+    <p class="heard" id="heard"></p>
+    <p class="hint" id="voiceHint">Try: “patient is scheduled for Thursday”, “next Tuesday”, “December 20th”, “tomorrow”, “emergency walk-in”.</p>
+  </section>
+
+  <!-- Quick buttons -->
+  <section class="card">
+    <h2>Or pick one</h2>
+    <div class="choices">
+      <button type="button" class="choice" data-case="current">This week<small>Scheduled for the current week</small></button>
+      <button type="button" class="choice" data-case="future">Next week or later<small>Scheduled for a future week</small></button>
+      <button type="button" class="choice" data-case="unscheduled">Emergency / unscheduled<small>Walk-in, emergency, not on schedule</small></button>
+    </div>
+  </section>
+
+  <!-- Date -->
+  <section class="card">
+    <h2>Or enter the appointment date</h2>
+    <form class="row" id="dateForm">
+      <label for="apptDate" class="visually-hidden" style="position:absolute;left:-9999px">Appointment date</label>
+      <input type="date" id="apptDate" required>
+      <button type="submit">Check</button>
+    </form>
+  </section>
+
+  <!-- Rules -->
+  <section class="card">
+    <h2>The rules</h2>
+    <table id="rulesTable">
+      <thead><tr><th>Situation</th><th>Platform</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="hint" id="weekNote"></p>
+  </section>
+
+  <footer>Runs entirely in your browser. No patient data is stored or sent anywhere.</footer>
+</main>
+
+<script>
+/* ============================================================
+   RULES — edit here if the migration plan changes.
+   ============================================================ */
+const CONFIG = {
+  platforms: {
+    berry: { name: "Berry Studio", css: "berry" },
+    o2e:   { name: "Ortho2Edge",   css: "o2e"   },
+  },
+  rules: {
+    current:     "berry", // scheduled for the current week
+    future:      "berry", // scheduled for next week or any later date
+    unscheduled: "o2e",   // emergency / walk-in / anything not on the schedule
+  },
+  weekStartsOn: 1, // 0 = Sunday, 1 = Monday
+};
+
+const RULE_TEXT = {
+  current:     "Scheduled for this week",
+  future:      "Scheduled for next week or any later date",
+  unscheduled: "Emergency or unscheduled (walk-in, not on the schedule)",
+};
+
+/* ---------- date helpers ---------- */
+const DAY_MS = 86400000;
+function startOfDay(d) { const x = new Date(d); x.setHours(0,0,0,0); return x; }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function startOfWeek(d) {
+  const x = startOfDay(d);
+  const diff = (x.getDay() - CONFIG.weekStartsOn + 7) % 7;
+  return addDays(x, -diff);
+}
+const fmt = d => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+const fmtShort = d => d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+
+function today() { return startOfDay(new Date()); }
+function weekBounds() {
+  const s = startOfWeek(today());
+  return { start: s, end: addDays(s, 6) };
+}
+
+/** Classify a date into "current" | "future" | "past" */
+function classifyDate(date) {
+  const { start, end } = weekBounds();
+  const d = startOfDay(date);
+  if (d < start) return "past";
+  if (d <= end) return "current";
+  return "future";
+}
+
+/* ---------- result display + speech ---------- */
+let lastSpoken = "";
+function show(caseKey, detail) {
+  const el = document.getElementById("result");
+  const verdict = document.getElementById("verdict");
+  const reason = document.getElementById("reason");
+  el.className = "card show";
+
+  if (caseKey === "past" || caseKey === "unknown") {
+    el.classList.add("unsure");
+    verdict.textContent = caseKey === "past" ? "Check with your lead" : "Sorry, I didn't catch that";
+    reason.textContent = caseKey === "past"
+      ? `${detail ? detail + " is" : "That date is"} before this week. Past appointments aren't covered by the migration rules — please ask your lead.`
+      : "Say a date (like “next Tuesday” or “December 20th”), or say “emergency”. You can also use the buttons below.";
+    lastSpoken = verdict.textContent + ". " + reason.textContent;
+  } else {
+    const p = CONFIG.platforms[CONFIG.rules[caseKey]];
+    el.classList.add(p.css);
+    verdict.textContent = p.name;
+    reason.textContent = (detail ? detail + " — " : "") + RULE_TEXT[caseKey] + ".";
+    lastSpoken = `Put it in ${p.name}. ${RULE_TEXT[caseKey]}.`;
+  }
+  speak(lastSpoken);
+  el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/[—–]/g, ","));
+  u.rate = 1;
+  window.speechSynthesis.speak(u);
+}
+
+/* ---------- natural language parsing (for voice) ---------- */
+const WEEKDAYS = ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+const MONTHS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+const MONTH_ABBR = MONTHS.map(m => m.slice(0,3));
+const NUM_WORDS = { one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,
+  first:1,second:2,third:3,fourth:4,fifth:5,sixth:6,seventh:7,eighth:8,ninth:9,tenth:10,eleventh:11,twelfth:12,
+  thirteenth:13,fourteenth:14,fifteenth:15,sixteenth:16,seventeenth:17,eighteenth:18,nineteenth:19,twentieth:20,
+  "twenty first":21,"twenty second":22,"twenty third":23,"twenty fourth":24,"twenty fifth":25,"twenty sixth":26,
+  "twenty seventh":27,"twenty eighth":28,"twenty ninth":29,thirtieth:30,"thirty first":31 };
+
+const UNSCHEDULED_RE = /\b(emergenc\w*|urgent|unscheduled|un-scheduled|not scheduled|no appointment|without (an )?appointment|walk[\s-]?in|off[\s-]?schedule|out of schedule|outside (the )?schedule|not on (the )?schedule|same[\s-]?day|add[\s-]?on|squeeze[\s-]?in|broken bracket|poking wire|loose bracket)\b/;
+
+/**
+ * Returns { caseKey, detail } or null if nothing recognised.
+ */
+function interpret(raw) {
+  let t = " " + raw.toLowerCase().replace(/[,.!?]/g, " ").replace(/\s+/g, " ") + " ";
+  // normalise spelled numbers ("twenty first" before "first")
+  Object.keys(NUM_WORDS).sort((a,b) => b.length - a.length).forEach(w => {
+    t = t.replace(new RegExp("\\b" + w + "\\b", "g"), String(NUM_WORDS[w]));
+  });
+
+  if (UNSCHEDULED_RE.test(t)) return { caseKey: "unscheduled", detail: "Emergency / unscheduled" };
+
+  const now = today();
+  const dateResult = d => ({ caseKey: classifyDate(d), detail: fmt(d), date: d });
+
+  // relative words
+  if (/\btoday\b|\bthis (morning|afternoon|evening)\b|\btonight\b/.test(t)) return dateResult(now);
+  if (/\bday after tomorrow\b/.test(t)) return dateResult(addDays(now, 2));
+  if (/\btomorrow\b/.test(t)) return dateResult(addDays(now, 1));
+  if (/\byesterday\b/.test(t)) return dateResult(addDays(now, -1));
+
+  let m;
+  if ((m = t.match(/\bin (\d+) days?\b/))) return dateResult(addDays(now, +m[1]));
+  if ((m = t.match(/\bin (\d+) weeks?\b/)) || (m = t.match(/\b(\d+) weeks? from (now|today)\b/)))
+    return dateResult(addDays(now, 7 * m[1]));
+  if ((m = t.match(/\bin (\d+|a) months?\b/)) || /\bnext month\b|\blater\b|\bfuture\b|\bnext year\b/.test(t))
+    if (!/\bthis week\b/.test(t)) return { caseKey: "future", detail: "Later date" };
+
+  // explicit month + day: "december 15", "15th of december", "dec 15"
+  const monthAlt = MONTHS.concat(MONTH_ABBR).join("|");
+  if ((m = t.match(new RegExp(`\\b(${monthAlt})\\w*\\s+(\\d{1,2})(st|nd|rd|th)?\\b(\\s+(\\d{4}))?`))) ||
+      (m = t.match(new RegExp(`\\b(\\d{1,2})(st|nd|rd|th)?\\s+(of\\s+)?(${monthAlt})\\w*\\b(\\s+(\\d{4}))?`)))) {
+    let monthName, day, year;
+    if (isNaN(+m[1])) { monthName = m[1]; day = +m[2]; year = m[5]; }
+    else { day = +m[1]; monthName = m[4]; year = m[6]; }
+    const mi = MONTH_ABBR.indexOf(monthName.slice(0,3));
+    let d = new Date(year ? +year : now.getFullYear(), mi, day);
+    // no year spoken and date already well in the past -> assume next year
+    if (!year && d < addDays(now, -60)) d = new Date(now.getFullYear() + 1, mi, day);
+    return dateResult(d);
+  }
+
+  // numeric date: 12/15 or 12/15/2026 (US month/day order)
+  if ((m = t.match(/\b(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?\b/))) {
+    let y = m[3] ? +m[3] : now.getFullYear();
+    if (y < 100) y += 2000;
+    let d = new Date(y, +m[1] - 1, +m[2]);
+    if (!m[3] && d < addDays(now, -60)) d = new Date(y + 1, +m[1] - 1, +m[2]);
+    if (!isNaN(d)) return dateResult(d);
+  }
+
+  // weekdays: "next tuesday" = that day in next week; "this/plain tuesday" = this week
+  const wdAlt = WEEKDAYS.join("|");
+  if ((m = t.match(new RegExp(`\\b(next|this|coming|last)?\\s*(${wdAlt})\\b`)))) {
+    const target = WEEKDAYS.indexOf(m[2]);
+    const mod = m[1];
+    const weekStart = startOfWeek(now);
+    const offsetInWeek = (target - CONFIG.weekStartsOn + 7) % 7;
+    let d = addDays(weekStart, offsetInWeek);
+    if (mod === "next") d = addDays(d, 7);
+    else if (mod === "last") d = addDays(d, -7);
+    else if (!mod || mod === "coming") { if (d < now) d = addDays(d, 7); } // plain weekday already passed -> upcoming one
+    return dateResult(d);
+  }
+
+  // whole-week phrases
+  if (/\bthis week\b|\bcurrent week\b/.test(t)) return { caseKey: "current", detail: "This week" };
+  if (/\bnext week\b|\bfollowing week\b|\bweek after\b/.test(t)) return { caseKey: "future", detail: "Next week" };
+
+  return null;
+}
+
+/* ---------- voice recognition ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const micBtn = document.getElementById("micBtn");
+const micLabel = document.getElementById("micLabel");
+const heard = document.getElementById("heard");
+let rec = null, listening = false;
+
+if (!SR) {
+  micBtn.disabled = true;
+  micBtn.style.opacity = .5;
+  micLabel.textContent = "Voice not supported in this browser";
+  document.getElementById("voiceHint").textContent =
+    "Voice input works in Chrome, Edge and Safari. Use the buttons or date picker below instead.";
+} else {
+  rec = new SR();
+  rec.lang = "en-US";
+  rec.interimResults = true;
+  rec.maxAlternatives = 3;
+
+  rec.onstart = () => {
+    listening = true;
+    micBtn.classList.add("listening");
+    micBtn.setAttribute("aria-pressed", "true");
+    micLabel.textContent = "Listening… tap to stop";
+    heard.textContent = "";
+  };
+  rec.onend = () => {
+    listening = false;
+    micBtn.classList.remove("listening");
+    micBtn.setAttribute("aria-pressed", "false");
+    micLabel.textContent = "Tap and speak";
+  };
+  rec.onerror = e => {
+    heard.textContent = e.error === "not-allowed"
+      ? "Microphone blocked. Allow microphone access in your browser settings."
+      : e.error === "no-speech" ? "Didn't hear anything — try again." : "Voice error: " + e.error;
+  };
+  rec.onresult = e => {
+    const res = e.results[e.resultIndex];
+    heard.textContent = "Heard: “" + res[0].transcript + "”";
+    if (!res.isFinal) return;
+    // try each alternative until one parses
+    for (let i = 0; i < res.length; i++) {
+      const r = interpret(res[i].transcript);
+      if (r) { show(r.caseKey, r.detail); return; }
+    }
+    show("unknown");
+  };
+
+  micBtn.addEventListener("click", () => {
+    if (listening) { rec.stop(); return; }
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    try { rec.start(); } catch (_) { /* already started */ }
+  });
+}
+
+/* ---------- buttons + date picker ---------- */
+document.querySelectorAll("[data-case]").forEach(b =>
+  b.addEventListener("click", () => show(b.dataset.case)));
+
+const dateInput = document.getElementById("apptDate");
+document.getElementById("dateForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!dateInput.value) return;
+  const [y, mo, d] = dateInput.value.split("-").map(Number);
+  const date = new Date(y, mo - 1, d);
+  show(classifyDate(date), fmt(date));
+});
+document.getElementById("speakAgain").addEventListener("click", () => speak(lastSpoken));
+
+/* ---------- static text ---------- */
+function renderStatic() {
+  const now = today();
+  document.getElementById("todayText").textContent = fmt(now);
+  dateInput.value = now.toISOString ? `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}` : "";
+  const tbody = document.querySelector("#rulesTable tbody");
+  tbody.innerHTML = "";
+  ["current","future","unscheduled"].forEach(k => {
+    const p = CONFIG.platforms[CONFIG.rules[k]];
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${RULE_TEXT[k]}</td><td><span class="tag ${p.css}">${p.name}</span></td>`;
+    tbody.appendChild(tr);
+  });
+  const { start, end } = weekBounds();
+  document.getElementById("weekNote").textContent =
+    `“This week” = ${fmtShort(start)} – ${fmtShort(end)} (weeks start on ${WEEKDAYS[CONFIG.weekStartsOn].replace(/^./, c => c.toUpperCase())}).`;
+}
+renderStatic();
+
+// expose for testing
+window.__txTool = { interpret, classifyDate };
+</script>
+</body>
+</html>
