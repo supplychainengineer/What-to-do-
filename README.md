@@ -1,5 +1,7 @@
 # Tx Chart SOP Helper: Albany
 
+**Live tool:** https://supplychainengineer.github.io/What-to-do-/
+
 A one-page tool for practice staff during the Tx chart migration. Staff speak, type or tap, and it tells them (on screen and out loud) where to put Tx notes.
 
 | Type | Tx notes in |
