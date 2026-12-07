@@ -1,28 +1,32 @@
-# Tx Chart: Which Platform?
+# Tx Chart SOP Helper: Albany
 
-A one-page tool for practice staff during the Tx chart migration. Staff speak or tap, and it tells them (on screen and out loud) which platform to enter the data in.
+A one-page tool for practice staff during the Tx chart migration. Staff speak, type or tap, and it tells them (on screen and out loud) where to put Tx notes.
 
-| Situation | Platform |
+| Type | Tx notes in |
 |---|---|
-| Scheduled for this week | Berry Studio |
-| Scheduled for next week or any later date | Ortho2Edge |
-| Emergency / unscheduled (walk-in, not on the schedule) | Ortho2Edge |
+| New patients | Berry Studio |
+| Active patients: scheduled this week | Berry Studio |
+| Active patients: scheduled for an upcoming week | Ortho2Edge |
+| Scheduled inactive: current week | Berry Studio |
+| Scheduled inactive: upcoming weeks | Ortho2Edge |
+| Obs: scheduled in current week | Berry Studio |
+| Obs: scheduled for an upcoming week | Ortho2Edge |
+| Inactive | Ortho2Edge |
+| Emergency / unscheduled | Ortho2Edge |
 
 ## Using it
-- **Voice:** tap the mic and say things like "Thursday", "next Tuesday", "December 20th", "tomorrow", "12/15" or "emergency walk-in". Works in Chrome, Edge and Safari (the browser asks for microphone permission the first time).
-- **Buttons:** This week / Next week or later / Emergency.
-- **Date picker:** enter the appointment date.
+- **Voice:** tap the mic and say the patient type and when they're scheduled, e.g. "active patient on Thursday", "obs next week", "scheduled inactive December 20th", "new patient", "emergency walk-in". If you leave something out, it asks a follow-up question and listens again. Works in Chrome, Edge and Safari.
+- **Typed:** the box under the mic understands the same phrases.
+- **Buttons:** pick the patient type, then (if needed) current week, upcoming week, or a date.
 
-Weeks run Monday to Sunday. A date before this week shows "Check with your lead".
-
-Everything runs in the browser. No patient data is stored or sent anywhere.
+Weeks run Monday to Sunday. A date before this week shows "Check with your lead". Everything runs in the browser; no patient data is stored or sent anywhere.
 
 ## Changing the rules
-Edit the `CONFIG` block at the top of the `<script>` in `index.html`: the platform for each case and `weekStartsOn` (0 = Sunday, 1 = Monday).
+Edit `PLATFORMS`, `TYPES` and `WEEK_STARTS_ON` at the top of the `<script>` in `index.html`.
 
 ## Deploying to GitHub Pages
 1. Merge to `main`.
 2. In the repo, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. The workflow in `.github/workflows/pages.yml` publishes the site on every push to `main`. The URL appears in the workflow run and under Settings → Pages.
+3. The workflow in `.github/workflows/pages.yml` publishes the site on every push to `main`.
 
 Voice input needs HTTPS, which GitHub Pages provides.
